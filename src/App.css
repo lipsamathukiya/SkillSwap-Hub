@@ -22,6 +22,8 @@ body {
 
 
 
+
+
 /* ============================= */
 /* NAVBAR */
 /* ============================= */
@@ -223,11 +225,19 @@ body {
   color: #1e3a8a;
 }
 
+/* MOBILE AUTH & LOGOUT HIDDEN ON DESKTOP */
+
+.mobile-auth-buttons,
+.mobile-logout-section {
+  display: none;
+}
+
 /* ============================= */
 /* TABLET */
 /* ============================= */
 
 @media (max-width: 1200px) {
+
   .navbar {
     padding: 12px 20px;
   }
@@ -260,16 +270,19 @@ body {
 /* ============================= */
 
 @media (max-width: 900px) {
+
   .navbar-container {
     justify-content: space-between;
   }
+
+  /* HAMBURGER */
 
   .menu-toggle {
     display: block;
     margin-left: auto;
   }
 
-  /* HIDE RIGHT BUTTONS ON MOBILE */
+  /* HIDE DESKTOP RIGHT SECTION */
 
   .nav-right {
     display: none;
@@ -291,11 +304,14 @@ body {
     padding: 15px;
     border-radius: 10px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
   }
 
   .nav-links.active {
     display: flex;
   }
+
+  /* MOBILE LINKS */
 
   .nav-links a {
     padding: 12px;
@@ -318,30 +334,72 @@ body {
 
   /* LOGIN SIGNUP INSIDE MOBILE MENU */
 
-  .nav-links .nav-auth-buttons {
+  .mobile-auth-buttons {
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding: 12px 0;
+    gap: 10px;
+    padding-top: 12px;
   }
 
-  .nav-links .nav-auth-buttons a {
+  .mobile-auth-buttons a {
+    width: 100%;
+    display: block;
     text-align: center;
+    padding: 12px;
+    box-sizing: border-box;
     border-bottom: none;
   }
 
-  /* PROFILE AND LOGOUT INSIDE MOBILE MENU */
+  /* MOBILE LOGIN */
 
-  .nav-links .nav-user-section {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 12px 0;
-    gap: 12px;
+  .mobile-auth-buttons .nav-login-btn {
+    color: #1e3a8a;
+    background: white;
+    border: 1px solid #1e3a8a;
+    border-radius: 8px;
   }
 
-  .nav-links .nav-logout-btn {
+  .mobile-auth-buttons .nav-login-btn:hover {
+    background: #1e3a8a;
+    color: white;
+  }
+
+  /* MOBILE SIGNUP */
+
+  .mobile-auth-buttons .nav-signup-btn {
+    background: #1e3a8a;
+    color: white;
+    border: 1px solid #1e3a8a;
+    border-radius: 8px;
+  }
+
+  .mobile-auth-buttons .nav-signup-btn:hover {
+    background: #2563eb;
+  }
+
+  /* MOBILE LOGOUT SECTION */
+
+  .mobile-logout-section {
+    display: flex;
     width: 100%;
+    padding-top: 12px;
+  }
+
+  .mobile-logout-section .nav-logout-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-logout-section .nav-logout-btn:hover {
+    background: #2563eb;
   }
 }
 
@@ -350,6 +408,7 @@ body {
 /* ============================= */
 
 @media (max-width: 480px) {
+
   .navbar {
     padding: 10px 15px;
   }
