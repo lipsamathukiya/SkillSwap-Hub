@@ -45,7 +45,7 @@ function Navbar() {
   const imageUrl = profileImage
     ? profileImage.startsWith("http")
       ? profileImage
-      : `http://localhost:5000${profileImage}`
+      : `https://skillswap-hub-8sp1.onrender.com${profileImage}`
     : "";
 
   // LOGOUT

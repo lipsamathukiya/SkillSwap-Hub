@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -16,8 +17,8 @@ function Explore() {
   async function fetchData() {
     try {
       const [skillsResponse, coursesResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/skills"),
-        fetch("http://localhost:5000/api/courses"),
+        fetch("https://skillswap-hub-8sp1.onrender.com/api/skills"),
+        fetch("https://skillswap-hub-8sp1.onrender.com/api/courses"),
       ]);
 
       const skillsData = await skillsResponse.json();

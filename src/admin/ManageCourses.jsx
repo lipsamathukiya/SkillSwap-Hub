@@ -39,7 +39,7 @@ function ManageCourses() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/courses"
+        "https://skillswap-hub-8sp1.onrender.com/api/courses"
       );
 
       const data = await response.json();
@@ -78,7 +78,7 @@ function ManageCourses() {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/courses",
+        "https://skillswap-hub-8sp1.onrender.com/api/courses",
         {
           method: "POST",
           body: payload,
@@ -122,7 +122,7 @@ function ManageCourses() {
 
     try {
       const res = await fetch(
-        `http://localhost:5000/api/courses/${id}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/courses/${id}`,
         {
           method: "DELETE",
         }
@@ -166,7 +166,7 @@ function ManageCourses() {
 
     try {
       const res = await fetch(
-        `http://localhost:5000/api/courses/${editingCourse._id}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/courses/${editingCourse._id}`,
         {
           method: "PUT",
           headers: {
@@ -346,7 +346,7 @@ function ManageCourses() {
                       <td>
                         {course.file ? (
                           <a
-                            href={`http://localhost:5000${course.file}`}
+                            href={`https://skillswap-hub-8sp1.onrender.com${course.file}`}
                             target="_blank"
                             rel="noreferrer"
                             download

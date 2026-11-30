@@ -31,8 +31,8 @@ function MyRequests() {
       const userId = user._id || user.id;
 
       const [sentRes, receivedRes] = await Promise.all([
-        fetch(`http://localhost:5000/api/requests?learner=${userId}`),
-        fetch(`http://localhost:5000/api/requests?provider=${userId}`),
+        fetch(`https://skillswap-hub-8sp1.onrender.com/api/requests?learner=${userId}`),
+        fetch(`https://skillswap-hub-8sp1.onrender.com/api/requests?provider=${userId}`),
       ]);
 
       const sentData = await sentRes.json();
@@ -58,7 +58,7 @@ function MyRequests() {
       setActionLoading(requestId);
 
       const response = await fetch(
-        `http://localhost:5000/api/requests/${requestId}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/requests/${requestId}`,
         {
           method: "PATCH",
           headers: {
@@ -101,7 +101,7 @@ function MyRequests() {
       setActionLoading(requestId);
 
       const response = await fetch(
-        `http://localhost:5000/api/requests/${requestId}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/requests/${requestId}`,
         {
           method: "DELETE",
         }
@@ -362,9 +362,11 @@ function MyRequests() {
                         onClick={() =>
                           navigate("/skill-details", {
                             state: {
-                              skill: request.course || request.skill,
+                              skill: {
+                                ...(request.course || request.skill),
+                                isAdminCourse: Boolean(request.course),
+                              },
                               provider: request.provider || null,
-                              isAdminCourse: Boolean(request.course),
                             },
                           })
                         }

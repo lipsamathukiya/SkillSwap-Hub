@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import AdminHeader from "./AdminHeader.jsx";
 
@@ -14,7 +15,7 @@ function ManageUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/users");
+      const response = await fetch("https://skillswap-hub-8sp1.onrender.com/api/users");
 
       if (!response.ok) {
         throw new Error("Failed to fetch users");
@@ -38,7 +39,7 @@ function ManageUsers() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/users/${id}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/users/${id}`,
         { method: "DELETE" }
       );
 
@@ -66,7 +67,7 @@ function ManageUsers() {
 
   const handleRoleChange = async (userId, newRole) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/users/role/${userId}`, {
+      const res = await fetch(`https://skillswap-hub-8sp1.onrender.com/api/users/role/${userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role: newRole }),

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import AdminHeader from "./AdminHeader.jsx";
 
@@ -14,7 +15,7 @@ function ManageSkills() {
   const fetchSkills = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/skills");
+      const response = await fetch("https://skillswap-hub-8sp1.onrender.com/api/skills");
       const data = await response.json();
 
       if (!response.ok) {
@@ -38,7 +39,7 @@ function ManageSkills() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/skills/${id}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/skills/${id}`,
         {
           method: "DELETE",
         }
@@ -137,7 +138,7 @@ function ManageSkills() {
                     <td>
                       {skill.file ? (
                         <a
-                          href={`http://localhost:5000${skill.file}`}
+                          href={`https://skillswap-hub-8sp1.onrender.com${skill.file}`}
                           target="_blank"
                           rel="noreferrer"
                           download
@@ -239,7 +240,7 @@ function ManageSkills() {
                 <div className="skill-detail-row">
                   <strong>Attached File:</strong>
                   <a
-                    href={`http://localhost:5000${selectedSkill.file}`}
+                    href={`https://skillswap-hub-8sp1.onrender.com${selectedSkill.file}`}
                     target="_blank"
                     rel="noreferrer"
                     download

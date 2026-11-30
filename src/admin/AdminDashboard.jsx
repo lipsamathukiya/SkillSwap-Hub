@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AdminHeader from "./AdminHeader.jsx";
@@ -11,9 +12,7 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   const [admin] = useState(() => {
-    return (
-      JSON.parse(sessionStorage.getItem("admin") || "null")
-    );
+    return JSON.parse(sessionStorage.getItem("admin") || "null");
   });
 
   const navigate = useNavigate();
@@ -33,11 +32,11 @@ function AdminDashboard() {
           coursesResponse,
           filesResponse,
         ] = await Promise.all([
-          fetch("http://localhost:5000/api/users"),
-          fetch("http://localhost:5000/api/skills"),
-          fetch("http://localhost:5000/api/requests"),
-          fetch("http://localhost:5000/api/courses"),
-          fetch("http://localhost:5000/api/files"),
+          fetch("https://skillswap-hub-8sp1.onrender.com/api/users"),
+          fetch("https://skillswap-hub-8sp1.onrender.com/api/skills"),
+          fetch("https://skillswap-hub-8sp1.onrender.com/api/requests"),
+          fetch("https://skillswap-hub-8sp1.onrender.com/api/courses"),
+          fetch("https://skillswap-hub-8sp1.onrender.com/api/files"),
         ]);
 
         const usersData = await usersResponse.json();

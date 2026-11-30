@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -42,7 +43,10 @@ function Profile() {
       const userId = String(loggedUser._id || loggedUser.id);
 
       // Fetch fresh user data from backend
-      const userRes = await fetch(`http://localhost:5000/api/users/${userId}`);
+      const userRes = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/users/${userId}`
+      );
+
       if (userRes.ok) {
         const userData = await userRes.json();
         if (userData.user) {
@@ -58,7 +62,10 @@ function Profile() {
       }
 
       // Fetch user's offered skills
-      const response = await fetch(`http://localhost:5000/api/skills/user/${userId}`);
+      const response = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/skills/user/${userId}`
+      );
+
       const data = await response.json();
 
       if (response.ok) {
@@ -79,13 +86,16 @@ function Profile() {
     const userId = user._id || user.id;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${userId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, bio }),
-      });
+      const res = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/users/${userId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, bio }),
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) {
@@ -114,10 +124,13 @@ function Profile() {
 
     try {
       setImageUploading(true);
-      const res = await fetch(`http://localhost:5000/api/users/profile-image/${userId}`, {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/users/profile-image/${userId}`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) {
@@ -138,13 +151,18 @@ function Profile() {
 
   // Delete Offered Skill
   const handleDeleteSkill = async (skillId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this offered skill?");
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this offered skill?"
+    );
     if (!confirmDelete) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/skills/${skillId}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/skills/${skillId}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (!res.ok) {
         throw new Error("Unable to delete skill");
@@ -190,10 +208,13 @@ function Profile() {
         formData.append("file", skillFile);
       }
 
-      const res = await fetch(`http://localhost:5000/api/skills/${editingSkill._id}`, {
-        method: "PUT",
-        body: formData,
-      });
+      const res = await fetch(
+        `https://skillswap-hub-8sp1.onrender.com/api/skills/${editingSkill._id}`,
+        {
+          method: "PUT",
+          body: formData,
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) {
@@ -243,7 +264,7 @@ function Profile() {
           <div className="profile-avatar" style={{ overflow: "hidden", position: "relative" }}>
             {user.profileImage ? (
               <img
-                src={`http://localhost:5000${user.profileImage}`}
+                src={`https://skillswap-hub-8sp1.onrender.com${user.profileImage}`}
                 alt={displayName}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
@@ -383,7 +404,7 @@ function Profile() {
                   {skill.file && (
                     <div style={{ marginTop: "10px", fontSize: "13px" }}>
                       <a
-                        href={`http://localhost:5000${skill.file}`}
+                        href={`https://skillswap-hub-8sp1.onrender.com${skill.file}`}
                         target="_blank"
                         rel="noreferrer"
                         download

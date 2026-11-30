@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import AdminHeader from "./AdminHeader.jsx";
 
@@ -10,7 +11,7 @@ function ManageFiles() {
   const fetchFiles = async () => {
     try {
       setLoading(true);
-      const res = await fetch("http://localhost:5000/api/files");
+      const res = await fetch("https://skillswap-hub-8sp1.onrender.com/api/files");
       const data = await res.json();
       if (res.ok) {
         setFiles(data.files || []);
@@ -32,7 +33,7 @@ function ManageFiles() {
 
     try {
       setDeletingFile(filename);
-      const res = await fetch(`http://localhost:5000/api/files/${folder}/${filename}`, {
+      const res = await fetch(`https://skillswap-hub-8sp1.onrender.com/api/files/${folder}/${filename}`, {
         method: "DELETE",
       });
 
@@ -140,7 +141,7 @@ function ManageFiles() {
                     <td>
                       <div style={{ display: "flex", gap: "8px" }}>
                         <a
-                          href={`http://localhost:5000/api/files/download/${file.folder}/${encodeURIComponent(file.name)}`}
+                          href={`https://skillswap-hub-8sp1.onrender.com/api/files/download/${file.folder}/${encodeURIComponent(file.name)}`}
                           download
                           className="manage-view-btn"
                           title="Download / View File"

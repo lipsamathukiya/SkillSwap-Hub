@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import AdminHeader from "./AdminHeader.jsx";
 
@@ -11,7 +12,7 @@ function ManageRequests() {
   const fetchRequests = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/requests");
+      const response = await fetch("https://skillswap-hub-8sp1.onrender.com/api/requests");
       const data = await response.json();
 
       if (!response.ok) {
@@ -36,7 +37,7 @@ function ManageRequests() {
       setUpdatingId(id);
 
       const response = await fetch(
-        `http://localhost:5000/api/requests/${id}`,
+        `https://skillswap-hub-8sp1.onrender.com/api/requests/${id}`,
         {
           method: "PATCH",
           headers: {
@@ -74,7 +75,7 @@ function ManageRequests() {
 
     try {
       setUpdatingId(id);
-      const res = await fetch(`http://localhost:5000/api/requests/${id}`, {
+      const res = await fetch(`https://skillswap-hub-8sp1.onrender.com/api/requests/${id}`, {
         method: "DELETE",
       });
 

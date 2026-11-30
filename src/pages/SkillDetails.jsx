@@ -30,7 +30,7 @@ function SkillDetails() {
       return file;
     }
 
-    return `http://localhost:5000${
+    return `https://skillswap-hub-8sp1.onrender.com${
       file.startsWith("/") ? file : `/${file}`
     }`;
   };
@@ -83,7 +83,7 @@ function SkillDetails() {
       setContentLoading(true);
 
       const response = await fetch(
-        `http://localhost:5000/api/skills/learning-content/${skill._id}/${userId}`
+        `https://skillswap-hub-8sp1.onrender.com/api/skills/learning-content/${skill._id}/${userId}`
       );
 
       const data = await response.json();
@@ -131,7 +131,7 @@ function SkillDetails() {
         : `learner=${currentUserId}&skill=${skill._id}`;
 
       const response = await fetch(
-        `http://localhost:5000/api/requests?${query}`
+        `https://skillswap-hub-8sp1.onrender.com/api/requests?${query}`
       );
 
       const data = await response.json();
@@ -211,13 +211,16 @@ function SkillDetails() {
 
       setLoading(true);
 
-      const response = await fetch("http://localhost:5000/api/requests", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
+      const response = await fetch(
+        "https://skillswap-hub-8sp1.onrender.com/api/requests",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestBody),
+        }
+      );
 
       const data = await response.json();
 
