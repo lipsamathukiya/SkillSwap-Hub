@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import "../App.css";
 function Profile() {
   const navigate = useNavigate();
 
@@ -49,10 +49,12 @@ function Profile() {
 
       if (userRes.ok) {
         const userData = await userRes.json();
+
         if (userData.user) {
           setUser(userData.user);
           setBio(userData.user.bio || "I love learning and sharing new skills.");
           setName(userData.user.name || "");
+
           sessionStorage.setItem("user", JSON.stringify(userData.user));
         }
       } else {
@@ -98,6 +100,7 @@ function Profile() {
       );
 
       const data = await res.json();
+
       if (!res.ok) {
         throw new Error(data.message || "Unable to update profile");
       }
@@ -106,6 +109,7 @@ function Profile() {
       sessionStorage.setItem("user", JSON.stringify(data.user));
       window.dispatchEvent(new Event("authChange"));
       setEditing(false);
+
       alert("Profile updated successfully in MongoDB!");
     } catch (err) {
       console.error("Profile update error:", err);
@@ -116,14 +120,17 @@ function Profile() {
   // Profile Image Upload to MongoDB
   const handleProfileImageChange = async (e) => {
     const file = e.target.files[0];
+
     if (!file) return;
 
     const userId = user._id || user.id;
     const formData = new FormData();
+
     formData.append("profileImage", file);
 
     try {
       setImageUploading(true);
+
       const res = await fetch(
         `https://skillswap-hub-8sp1.onrender.com/api/users/profile-image/${userId}`,
         {
@@ -133,6 +140,7 @@ function Profile() {
       );
 
       const data = await res.json();
+
       if (!res.ok) {
         throw new Error(data.message || "Upload failed");
       }
@@ -140,6 +148,7 @@ function Profile() {
       setUser(data.user);
       sessionStorage.setItem("user", JSON.stringify(data.user));
       window.dispatchEvent(new Event("authChange"));
+
       alert("Profile picture updated successfully!");
     } catch (err) {
       console.error("Profile picture error:", err);
@@ -154,6 +163,7 @@ function Profile() {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this offered skill?"
     );
+
     if (!confirmDelete) return;
 
     try {
@@ -169,6 +179,7 @@ function Profile() {
       }
 
       setSkills((prev) => prev.filter((s) => s._id !== skillId));
+
       alert("Skill deleted successfully!");
     } catch (err) {
       console.error("Delete skill error:", err);
@@ -179,6 +190,7 @@ function Profile() {
   // Open Edit Skill Modal
   const openEditSkill = (skill) => {
     setEditingSkill(skill);
+
     setSkillFormData({
       title: skill.title || "",
       category: skill.category || "Other",
@@ -187,16 +199,19 @@ function Profile() {
       video: skill.video || "",
       blog: skill.blog || "",
     });
+
     setSkillFile(null);
   };
 
   // Save Edited Skill to MongoDB
   const handleUpdateSkill = async (e) => {
     e.preventDefault();
+
     if (!editingSkill) return;
 
     try {
       const formData = new FormData();
+
       formData.append("title", skillFormData.title);
       formData.append("category", skillFormData.category);
       formData.append("level", skillFormData.level);
@@ -217,15 +232,19 @@ function Profile() {
       );
 
       const data = await res.json();
+
       if (!res.ok) {
         throw new Error(data.message || "Failed to update skill");
       }
 
       setSkills((prev) =>
-        prev.map((s) => (s._id === editingSkill._id ? data.skill : s))
+        prev.map((s) =>
+          s._id === editingSkill._id ? data.skill : s
+        )
       );
 
       setEditingSkill(null);
+
       alert("Skill updated successfully!");
     } catch (err) {
       console.error("Update skill error:", err);
@@ -236,7 +255,9 @@ function Profile() {
   if (loading) {
     return (
       <div className="profile-page">
-        <p style={{ textAlign: "center", color: "#64748b" }}>Loading profile...</p>
+        <p style={{ textAlign: "center", color: "#64748b" }}>
+          Loading profile...
+        </p>
       </div>
     );
   }
@@ -261,12 +282,19 @@ function Profile() {
 
         {/* Profile Header */}
         <div className="profile-header">
-          <div className="profile-avatar" style={{ overflow: "hidden", position: "relative" }}>
+          <div
+            className="profile-avatar"
+            style={{ overflow: "hidden", position: "relative" }}
+          >
             {user.profileImage ? (
               <img
                 src={`https://skillswap-hub-8sp1.onrender.com${user.profileImage}`}
                 alt={displayName}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
               />
             ) : (
               initials
@@ -277,9 +305,18 @@ function Profile() {
             <h1>{displayName}</h1>
             <p>{email}</p>
 
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginTop: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "10px",
+                alignItems: "center",
+                marginTop: "8px",
+              }}
+            >
               <span className="profile-badge">
-                {user.role === "admin" ? "Administrator" : "SkillSwap Member"}
+                {user.role === "admin"
+                  ? "Administrator"
+                  : "SkillSwap Member"}
               </span>
 
               {/* Upload Profile Picture Button */}
@@ -295,6 +332,7 @@ function Profile() {
                 }}
               >
                 {imageUploading ? "Uploading..." : "Change Photo"}
+
                 <input
                   type="file"
                   accept="image/*"
@@ -319,6 +357,7 @@ function Profile() {
           <div className="profile-edit-form">
             <div className="form-group">
               <label>Full Name</label>
+
               <input
                 type="text"
                 value={name}
@@ -330,6 +369,7 @@ function Profile() {
 
             <div className="form-group">
               <label>About Me (Bio)</label>
+
               <textarea
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
@@ -355,7 +395,14 @@ function Profile() {
 
         {/* My Offered Skills Section */}
         <div className="profile-skills">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "20px",
+            }}
+          >
             <h2>My Offered Skills ({skills.length})</h2>
 
             <button
@@ -378,7 +425,9 @@ function Profile() {
           {skills.length === 0 ? (
             <div className="no-requests">
               <h3>No skills offered yet!</h3>
-              <p>Share what you know to help other community members learn.</p>
+              <p>
+                Share what you know to help other community members learn.
+              </p>
 
               <button onClick={() => navigate("/add-skill")}>
                 Add Your Skill
@@ -394,7 +443,9 @@ function Profile() {
                 >
                   <h3>{skill.title}</h3>
 
-                  <p><strong>Category:</strong> {skill.category}</p>
+                  <p>
+                    <strong>Category:</strong> {skill.category}
+                  </p>
 
                   <span>{skill.level}</span>
 
@@ -408,15 +459,28 @@ function Profile() {
                         target="_blank"
                         rel="noreferrer"
                         download
-                        style={{ color: "#2563eb", textDecoration: "none", fontWeight: "bold" }}
+                        style={{
+                          color: "#2563eb",
+                          textDecoration: "none",
+                          fontWeight: "bold",
+                        }}
                       >
-                        <i className="fa-solid fa-paperclip"></i> {skill.fileName || "Download Attached Material"}
+                        <i className="fa-solid fa-paperclip"></i>{" "}
+                        {skill.fileName || "Download Attached Material"}
                       </a>
                     </div>
                   )}
 
                   {/* Actions: View, Edit, Delete */}
-                  <div style={{ display: "flex", gap: "10px", marginTop: "18px", borderTop: "1px solid #e2e8f0", paddingTop: "12px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "10px",
+                      marginTop: "18px",
+                      borderTop: "1px solid #e2e8f0",
+                      paddingTop: "12px",
+                    }}
+                  >
                     <button
                       onClick={() =>
                         navigate("/skill-details", {
@@ -474,49 +538,63 @@ function Profile() {
             </div>
           )}
         </div>
-
       </div>
 
       {/* Edit Skill Modal */}
       {editingSkill && (
         <div
-          className="user-modal-overlay"
+          className="user-modal-overlay edit-skill-overlay"
           onClick={() => setEditingSkill(null)}
         >
           <div
-            className="user-modal"
+            className="user-modal edit-skill-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: "550px" }}
           >
-            <div className="user-modal-header">
+            <div className="user-modal-header edit-skill-header">
               <h2>Edit Skill</h2>
+
               <button
+                type="button"
                 className="user-modal-close"
                 onClick={() => setEditingSkill(null)}
+                aria-label="Close"
               >
                 &times;
               </button>
             </div>
 
-            <form onSubmit={handleUpdateSkill} style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "15px" }}>
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Skill Title</label>
+            <form
+              onSubmit={handleUpdateSkill}
+              className="edit-skill-form"
+            >
+              <div className="edit-skill-field">
+                <label>Skill Title</label>
+
                 <input
                   type="text"
                   value={skillFormData.title}
-                  onChange={(e) => setSkillFormData({ ...skillFormData, title: e.target.value })}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                  onChange={(e) =>
+                    setSkillFormData({
+                      ...skillFormData,
+                      title: e.target.value,
+                    })
+                  }
                   required
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "10px" }}>
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Category</label>
+              <div className="edit-skill-row">
+                <div className="edit-skill-field">
+                  <label>Category</label>
+
                   <select
                     value={skillFormData.category}
-                    onChange={(e) => setSkillFormData({ ...skillFormData, category: e.target.value })}
-                    style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                    onChange={(e) =>
+                      setSkillFormData({
+                        ...skillFormData,
+                        category: e.target.value,
+                      })
+                    }
                   >
                     <option value="Programming">Programming</option>
                     <option value="Design">Design</option>
@@ -529,12 +607,17 @@ function Profile() {
                   </select>
                 </div>
 
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Level</label>
+                <div className="edit-skill-field">
+                  <label>Level</label>
+
                   <select
                     value={skillFormData.level}
-                    onChange={(e) => setSkillFormData({ ...skillFormData, level: e.target.value })}
-                    style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                    onChange={(e) =>
+                      setSkillFormData({
+                        ...skillFormData,
+                        level: e.target.value,
+                      })
+                    }
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -543,73 +626,73 @@ function Profile() {
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Description</label>
+              <div className="edit-skill-field">
+                <label>Description</label>
+
                 <textarea
                   value={skillFormData.description}
-                  onChange={(e) => setSkillFormData({ ...skillFormData, description: e.target.value })}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                  onChange={(e) =>
+                    setSkillFormData({
+                      ...skillFormData,
+                      description: e.target.value,
+                    })
+                  }
                   rows="3"
                   required
                 />
               </div>
 
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Video URL</label>
+              <div className="edit-skill-field">
+                <label>Video URL</label>
+
                 <input
                   type="url"
                   value={skillFormData.video}
-                  onChange={(e) => setSkillFormData({ ...skillFormData, video: e.target.value })}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                  onChange={(e) =>
+                    setSkillFormData({
+                      ...skillFormData,
+                      video: e.target.value,
+                    })
+                  }
                 />
               </div>
 
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Learning Notes / Blog</label>
+              <div className="edit-skill-field">
+                <label>Learning Notes / Blog</label>
+
                 <textarea
                   value={skillFormData.blog}
-                  onChange={(e) => setSkillFormData({ ...skillFormData, blog: e.target.value })}
-                  style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1" }}
-                  rows="2"
+                  onChange={(e) =>
+                    setSkillFormData({
+                      ...skillFormData,
+                      blog: e.target.value,
+                    })
+                  }
+                  rows="3"
                 />
               </div>
 
-              <div>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "bold", marginBottom: "4px" }}>Upload / Replace Learning Material</label>
+              <div className="edit-skill-field">
+                <label>Upload / Replace Learning Material</label>
+
                 <input
                   type="file"
                   onChange={(e) => setSkillFile(e.target.files[0])}
-                  style={{ fontSize: "13px" }}
                 />
               </div>
 
-              <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+              <div className="edit-skill-actions">
                 <button
                   type="submit"
-                  style={{
-                    flex: 1,
-                    backgroundColor: "#2563eb",
-                    color: "white",
-                    border: "none",
-                    padding: "10px",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                    fontWeight: "bold",
-                  }}
+                  className="edit-skill-save"
                 >
                   Save Changes
                 </button>
+
                 <button
                   type="button"
+                  className="edit-skill-cancel"
                   onClick={() => setEditingSkill(null)}
-                  style={{
-                    backgroundColor: "#f1f5f9",
-                    color: "#64748b",
-                    border: "1px solid #cbd5e1",
-                    padding: "10px 20px",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                  }}
                 >
                   Cancel
                 </button>
