@@ -1803,6 +1803,27 @@ body {
   text-align: center;
 }
 
+/* Skill Card Image */
+.skill-card-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 12px 0;
+  display: block;
+}
+
+/* Image Preview */
+.edit-skill-field img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Image URL Input */
+.edit-skill-field input[type="url"] {
+  width: 100%;
+}
+
 .edit-skill-field input,
 .edit-skill-field select,
 .edit-skill-field textarea {

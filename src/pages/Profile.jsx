@@ -2,8 +2,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../App.css";
+
 function Profile() {
   const navigate = useNavigate();
+
+  const API = "https://skillswap-hub-8sp1.onrender.com";
 
   const [user, setUser] = useState(null);
   const [bio, setBio] = useState("");
@@ -15,6 +18,7 @@ function Profile() {
 
   // Edit Skill Modal State
   const [editingSkill, setEditingSkill] = useState(null);
+
   const [skillFormData, setSkillFormData] = useState({
     title: "",
     category: "",
@@ -22,13 +26,16 @@ function Profile() {
     description: "",
     video: "",
     blog: "",
+    imageUrl: "",
   });
+
   const [skillFile, setSkillFile] = useState(null);
 
   useEffect(() => {
     loadProfile();
   }, []);
 
+  // Load Profile
   const loadProfile = async () => {
     try {
       const loggedUser = JSON.parse(
@@ -42,30 +49,36 @@ function Profile() {
 
       const userId = String(loggedUser._id || loggedUser.id);
 
-      // Fetch fresh user data from backend
-      const userRes = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/users/${userId}`
-      );
+      const userRes = await fetch(`${API}/api/users/${userId}`);
 
       if (userRes.ok) {
         const userData = await userRes.json();
 
         if (userData.user) {
           setUser(userData.user);
-          setBio(userData.user.bio || "I love learning and sharing new skills.");
+          setBio(
+            userData.user.bio ||
+              "I love learning and sharing new skills."
+          );
           setName(userData.user.name || "");
 
-          sessionStorage.setItem("user", JSON.stringify(userData.user));
+          sessionStorage.setItem(
+            "user",
+            JSON.stringify(userData.user)
+          );
         }
       } else {
         setUser(loggedUser);
-        setBio(loggedUser.bio || "I love learning and sharing new skills.");
+        setBio(
+          loggedUser.bio ||
+            "I love learning and sharing new skills."
+        );
         setName(loggedUser.name || "");
       }
 
       // Fetch user's offered skills
       const response = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/skills/user/${userId}`
+        `${API}/api/skills/user/${userId}`
       );
 
       const data = await response.json();
@@ -83,21 +96,18 @@ function Profile() {
     }
   };
 
-  // Save Name & Bio to MongoDB
+  // Save Name & Bio
   const saveProfile = async () => {
     const userId = user._id || user.id;
 
     try {
-      const res = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/users/${userId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ name, bio }),
-        }
-      );
+      const res = await fetch(`${API}/api/users/${userId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, bio }),
+      });
 
       const data = await res.json();
 
@@ -110,14 +120,14 @@ function Profile() {
       window.dispatchEvent(new Event("authChange"));
       setEditing(false);
 
-      alert("Profile updated successfully in MongoDB!");
+      alert("Profile updated successfully!");
     } catch (err) {
       console.error("Profile update error:", err);
       alert(err.message || "Failed to update profile");
     }
   };
 
-  // Profile Image Upload to MongoDB
+  // Profile Image Upload
   const handleProfileImageChange = async (e) => {
     const file = e.target.files[0];
 
@@ -132,7 +142,7 @@ function Profile() {
       setImageUploading(true);
 
       const res = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/users/profile-image/${userId}`,
+        `${API}/api/users/profile-image/${userId}`,
         {
           method: "POST",
           body: formData,
@@ -155,6 +165,7 @@ function Profile() {
       alert(err.message || "Failed to upload profile picture");
     } finally {
       setImageUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -167,18 +178,17 @@ function Profile() {
     if (!confirmDelete) return;
 
     try {
-      const res = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/skills/${skillId}`,
-        {
-          method: "DELETE",
-        }
-      );
+      const res = await fetch(`${API}/api/skills/${skillId}`, {
+        method: "DELETE",
+      });
 
       if (!res.ok) {
         throw new Error("Unable to delete skill");
       }
 
-      setSkills((prev) => prev.filter((s) => s._id !== skillId));
+      setSkills((prev) =>
+        prev.filter((s) => s._id !== skillId)
+      );
 
       alert("Skill deleted successfully!");
     } catch (err) {
@@ -198,12 +208,23 @@ function Profile() {
       description: skill.description || "",
       video: skill.video || "",
       blog: skill.blog || "",
+      imageUrl: skill.imageUrl || "",
     });
 
     setSkillFile(null);
   };
 
-  // Save Edited Skill to MongoDB
+  // Handle Skill Input Changes
+  const handleSkillChange = (e) => {
+    const { name, value } = e.target;
+
+    setSkillFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Save Edited Skill
   const handleUpdateSkill = async (e) => {
     e.preventDefault();
 
@@ -218,13 +239,14 @@ function Profile() {
       formData.append("description", skillFormData.description);
       formData.append("video", skillFormData.video);
       formData.append("blog", skillFormData.blog);
+      formData.append("imageUrl", skillFormData.imageUrl);
 
       if (skillFile) {
         formData.append("file", skillFile);
       }
 
       const res = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/skills/${editingSkill._id}`,
+        `${API}/api/skills/${editingSkill._id}`,
         {
           method: "PUT",
           body: formData,
@@ -237,13 +259,18 @@ function Profile() {
         throw new Error(data.message || "Failed to update skill");
       }
 
-      setSkills((prev) =>
-        prev.map((s) =>
-          s._id === editingSkill._id ? data.skill : s
-        )
-      );
+      if (data.skill) {
+        setSkills((prev) =>
+          prev.map((s) =>
+            s._id === editingSkill._id ? data.skill : s
+          )
+        );
+      } else {
+        await loadProfile();
+      }
 
       setEditingSkill(null);
+      setSkillFile(null);
 
       alert("Skill updated successfully!");
     } catch (err) {
@@ -252,6 +279,7 @@ function Profile() {
     }
   };
 
+  // Loading
   if (loading) {
     return (
       <div className="profile-page">
@@ -284,11 +312,14 @@ function Profile() {
         <div className="profile-header">
           <div
             className="profile-avatar"
-            style={{ overflow: "hidden", position: "relative" }}
+            style={{
+              overflow: "hidden",
+              position: "relative",
+            }}
           >
             {user.profileImage ? (
               <img
-                src={`https://skillswap-hub-8sp1.onrender.com${user.profileImage}`}
+                src={`${API}${user.profileImage}`}
                 alt={displayName}
                 style={{
                   width: "100%",
@@ -319,7 +350,6 @@ function Profile() {
                   : "SkillSwap Member"}
               </span>
 
-              {/* Upload Profile Picture Button */}
               <label
                 style={{
                   fontSize: "12px",
@@ -455,7 +485,7 @@ function Profile() {
                   {skill.file && (
                     <div style={{ marginTop: "10px", fontSize: "13px" }}>
                       <a
-                        href={`https://skillswap-hub-8sp1.onrender.com${skill.file}`}
+                        href={`${API}${skill.file}`}
                         target="_blank"
                         rel="noreferrer"
                         download
@@ -572,13 +602,9 @@ function Profile() {
 
                 <input
                   type="text"
+                  name="title"
                   value={skillFormData.title}
-                  onChange={(e) =>
-                    setSkillFormData({
-                      ...skillFormData,
-                      title: e.target.value,
-                    })
-                  }
+                  onChange={handleSkillChange}
                   required
                 />
               </div>
@@ -588,13 +614,9 @@ function Profile() {
                   <label>Category</label>
 
                   <select
+                    name="category"
                     value={skillFormData.category}
-                    onChange={(e) =>
-                      setSkillFormData({
-                        ...skillFormData,
-                        category: e.target.value,
-                      })
-                    }
+                    onChange={handleSkillChange}
                   >
                     <option value="Programming">Programming</option>
                     <option value="Design">Design</option>
@@ -611,13 +633,9 @@ function Profile() {
                   <label>Level</label>
 
                   <select
+                    name="level"
                     value={skillFormData.level}
-                    onChange={(e) =>
-                      setSkillFormData({
-                        ...skillFormData,
-                        level: e.target.value,
-                      })
-                    }
+                    onChange={handleSkillChange}
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -630,13 +648,9 @@ function Profile() {
                 <label>Description</label>
 
                 <textarea
+                  name="description"
                   value={skillFormData.description}
-                  onChange={(e) =>
-                    setSkillFormData({
-                      ...skillFormData,
-                      description: e.target.value,
-                    })
-                  }
+                  onChange={handleSkillChange}
                   rows="3"
                   required
                 />
@@ -647,13 +661,10 @@ function Profile() {
 
                 <input
                   type="url"
+                  name="video"
                   value={skillFormData.video}
-                  onChange={(e) =>
-                    setSkillFormData({
-                      ...skillFormData,
-                      video: e.target.value,
-                    })
-                  }
+                  onChange={handleSkillChange}
+                  placeholder="Enter YouTube video URL"
                 />
               </div>
 
@@ -661,14 +672,24 @@ function Profile() {
                 <label>Learning Notes / Blog</label>
 
                 <textarea
+                  name="blog"
                   value={skillFormData.blog}
-                  onChange={(e) =>
-                    setSkillFormData({
-                      ...skillFormData,
-                      blog: e.target.value,
-                    })
-                  }
-                  rows="3"
+                  onChange={handleSkillChange}
+                  rows="4"
+                  placeholder="Enter learning notes..."
+                />
+              </div>
+
+              {/* NEW: Image URL Field */}
+              <div className="edit-skill-field">
+                <label>Image URL</label>
+
+                <input
+                  type="url"
+                  name="imageUrl"
+                  value={skillFormData.imageUrl}
+                  onChange={handleSkillChange}
+                  placeholder="Paste image URL here"
                 />
               </div>
 
