@@ -26,7 +26,7 @@ function Profile() {
     description: "",
     video: "",
     blog: "",
-    imageUrl: "",
+    image: "",
   });
 
   const [skillFile, setSkillFile] = useState(null);
@@ -56,10 +56,12 @@ function Profile() {
 
         if (userData.user) {
           setUser(userData.user);
+
           setBio(
             userData.user.bio ||
-              "I love learning and sharing new skills."
+            "I love learning and sharing new skills."
           );
+
           setName(userData.user.name || "");
 
           sessionStorage.setItem(
@@ -69,14 +71,16 @@ function Profile() {
         }
       } else {
         setUser(loggedUser);
+
         setBio(
           loggedUser.bio ||
-            "I love learning and sharing new skills."
+          "I love learning and sharing new skills."
         );
+
         setName(loggedUser.name || "");
       }
 
-      // Fetch user's offered skills
+      // Fetch User Offered Skills
       const response = await fetch(
         `${API}/api/skills/user/${userId}`
       );
@@ -88,6 +92,7 @@ function Profile() {
       } else {
         setSkills([]);
       }
+
     } catch (error) {
       console.error("Profile Error:", error);
       setSkills([]);
@@ -112,15 +117,24 @@ function Profile() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Unable to update profile");
+        throw new Error(
+          data.message || "Unable to update profile"
+        );
       }
 
       setUser(data.user);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
+
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+
       window.dispatchEvent(new Event("authChange"));
+
       setEditing(false);
 
       alert("Profile updated successfully!");
+
     } catch (err) {
       console.error("Profile update error:", err);
       alert(err.message || "Failed to update profile");
@@ -134,6 +148,7 @@ function Profile() {
     if (!file) return;
 
     const userId = user._id || user.id;
+
     const formData = new FormData();
 
     formData.append("profileImage", file);
@@ -156,10 +171,16 @@ function Profile() {
       }
 
       setUser(data.user);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
+
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+
       window.dispatchEvent(new Event("authChange"));
 
       alert("Profile picture updated successfully!");
+
     } catch (err) {
       console.error("Profile picture error:", err);
       alert(err.message || "Failed to upload profile picture");
@@ -178,9 +199,12 @@ function Profile() {
     if (!confirmDelete) return;
 
     try {
-      const res = await fetch(`${API}/api/skills/${skillId}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `${API}/api/skills/${skillId}`,
+        {
+          method: "DELETE",
+        }
+      );
 
       if (!res.ok) {
         throw new Error("Unable to delete skill");
@@ -191,6 +215,7 @@ function Profile() {
       );
 
       alert("Skill deleted successfully!");
+
     } catch (err) {
       console.error("Delete skill error:", err);
       alert("Failed to delete skill!");
@@ -208,7 +233,9 @@ function Profile() {
       description: skill.description || "",
       video: skill.video || "",
       blog: skill.blog || "",
-      imageUrl: skill.imageUrl || "",
+
+      // MongoDB image field
+      image: skill.image || skill.imageUrl || "",
     });
 
     setSkillFile(null);
@@ -239,7 +266,9 @@ function Profile() {
       formData.append("description", skillFormData.description);
       formData.append("video", skillFormData.video);
       formData.append("blog", skillFormData.blog);
-      formData.append("imageUrl", skillFormData.imageUrl);
+
+      // Save Image URL using image field
+      formData.append("image", skillFormData.image);
 
       if (skillFile) {
         formData.append("file", skillFile);
@@ -256,7 +285,9 @@ function Profile() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Failed to update skill");
+        throw new Error(
+          data.message || "Failed to update skill"
+        );
       }
 
       if (data.skill) {
@@ -273,6 +304,7 @@ function Profile() {
       setSkillFile(null);
 
       alert("Skill updated successfully!");
+
     } catch (err) {
       console.error("Update skill error:", err);
       alert(err.message || "Failed to update skill");
@@ -310,6 +342,7 @@ function Profile() {
 
         {/* Profile Header */}
         <div className="profile-header">
+
           <div
             className="profile-avatar"
             style={{
@@ -361,7 +394,9 @@ function Profile() {
                   background: "#eff6ff",
                 }}
               >
-                {imageUploading ? "Uploading..." : "Change Photo"}
+                {imageUploading
+                  ? "Uploading..."
+                  : "Change Photo"}
 
                 <input
                   type="file"
@@ -385,6 +420,7 @@ function Profile() {
         {/* Edit Profile Form */}
         {editing && (
           <div className="profile-edit-form">
+
             <div className="form-group">
               <label>Full Name</label>
 
@@ -425,6 +461,7 @@ function Profile() {
 
         {/* My Offered Skills Section */}
         <div className="profile-skills">
+
           <div
             style={{
               display: "flex",
@@ -455,6 +492,7 @@ function Profile() {
           {skills.length === 0 ? (
             <div className="no-requests">
               <h3>No skills offered yet!</h3>
+
               <p>
                 Share what you know to help other community members learn.
               </p>
@@ -465,12 +503,29 @@ function Profile() {
             </div>
           ) : (
             <div className="profile-skill-grid">
+
               {skills.map((skill) => (
                 <div
                   className="profile-skill-card"
                   key={skill._id}
                   style={{ position: "relative" }}
                 >
+
+                  {/* Skill Image */}
+                  {(skill.image || skill.imageUrl) && (
+                    <img
+                      src={skill.image || skill.imageUrl}
+                      alt={skill.title}
+                      style={{
+                        width: "100%",
+                        height: "180px",
+                        objectFit: "cover",
+                        borderRadius: "10px",
+                        marginBottom: "12px",
+                      }}
+                    />
+                  )}
+
                   <h3>{skill.title}</h3>
 
                   <p>
@@ -483,7 +538,12 @@ function Profile() {
 
                   {/* Attached File Indicator */}
                   {skill.file && (
-                    <div style={{ marginTop: "10px", fontSize: "13px" }}>
+                    <div
+                      style={{
+                        marginTop: "10px",
+                        fontSize: "13px",
+                      }}
+                    >
                       <a
                         href={`${API}${skill.file}`}
                         target="_blank"
@@ -496,12 +556,13 @@ function Profile() {
                         }}
                       >
                         <i className="fa-solid fa-paperclip"></i>{" "}
-                        {skill.fileName || "Download Attached Material"}
+                        {skill.fileName ||
+                          "Download Attached Material"}
                       </a>
                     </div>
                   )}
 
-                  {/* Actions: View, Edit, Delete */}
+                  {/* Actions */}
                   <div
                     style={{
                       display: "flex",
@@ -563,8 +624,10 @@ function Profile() {
                       <i className="fa-solid fa-trash"></i>
                     </button>
                   </div>
+
                 </div>
               ))}
+
             </div>
           )}
         </div>
@@ -580,6 +643,7 @@ function Profile() {
             className="user-modal edit-skill-modal"
             onClick={(e) => e.stopPropagation()}
           >
+
             <div className="user-modal-header edit-skill-header">
               <h2>Edit Skill</h2>
 
@@ -597,6 +661,7 @@ function Profile() {
               onSubmit={handleUpdateSkill}
               className="edit-skill-form"
             >
+
               <div className="edit-skill-field">
                 <label>Skill Title</label>
 
@@ -610,6 +675,7 @@ function Profile() {
               </div>
 
               <div className="edit-skill-row">
+
                 <div className="edit-skill-field">
                   <label>Category</label>
 
@@ -642,6 +708,7 @@ function Profile() {
                     <option value="Advanced">Advanced</option>
                   </select>
                 </div>
+
               </div>
 
               <div className="edit-skill-field">
@@ -680,29 +747,53 @@ function Profile() {
                 />
               </div>
 
-              {/* NEW: Image URL Field */}
+              {/* Image URL Field */}
               <div className="edit-skill-field">
                 <label>Image URL</label>
 
                 <input
                   type="url"
-                  name="imageUrl"
-                  value={skillFormData.imageUrl}
+                  name="image"
+                  value={skillFormData.image}
                   onChange={handleSkillChange}
                   placeholder="Paste image URL here"
                 />
               </div>
+
+              {/* Image Preview */}
+              {skillFormData.image && (
+                <div className="edit-skill-field">
+                  <label>Image Preview</label>
+
+                  <img
+                    src={skillFormData.image}
+                    alt="Skill Preview"
+                    style={{
+                      width: "100%",
+                      maxHeight: "180px",
+                      objectFit: "cover",
+                      borderRadius: "8px",
+                    }}
+                    onError={(e) => {
+                      e.target.style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
 
               <div className="edit-skill-field">
                 <label>Upload / Replace Learning Material</label>
 
                 <input
                   type="file"
-                  onChange={(e) => setSkillFile(e.target.files[0])}
+                  onChange={(e) =>
+                    setSkillFile(e.target.files[0])
+                  }
                 />
               </div>
 
               <div className="edit-skill-actions">
+
                 <button
                   type="submit"
                   className="edit-skill-save"
@@ -717,7 +808,9 @@ function Profile() {
                 >
                   Cancel
                 </button>
+
               </div>
+
             </form>
           </div>
         </div>
