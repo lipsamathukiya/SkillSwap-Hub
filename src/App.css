@@ -3013,6 +3013,7 @@ body:has(.login-page) {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+
 /* =========================
    ADMIN SIDEBAR
 ========================= */
@@ -3026,7 +3027,10 @@ body:has(.login-page) {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  box-sizing: border-box;
 }
+
+/* Sidebar Heading */
 
 .admin-sidebar h2 {
   color: #ffffff;
@@ -3084,6 +3088,8 @@ body:has(.login-page) {
   color: #ffffff;
 }
 
+/* Logout */
+
 .admin-menu.logout {
   margin-top: auto;
   color: #fca5a5;
@@ -3092,6 +3098,141 @@ body:has(.login-page) {
 .admin-menu.logout:hover {
   background: #dc2626;
   color: #ffffff;
+}
+
+/* =========================
+   MOBILE MENU BUTTON
+========================= */
+
+.admin-mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  width: 42px;
+  height: 42px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 21px;
+  cursor: pointer;
+  z-index: 1200;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================
+   SIDEBAR OVERLAY
+========================= */
+
+.admin-sidebar-overlay {
+  display: none;
+}
+
+/* =========================
+   TABLET RESPONSIVE
+========================= */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+
+  .admin-sidebar {
+    width: 220px;
+    min-width: 220px;
+    padding: 25px 14px;
+  }
+
+  .admin-sidebar h2 {
+    font-size: 22px;
+  }
+
+  .admin-sidebar a.admin-menu,
+  .admin-sidebar button.admin-menu {
+    font-size: 14px;
+    padding: 12px;
+  }
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+  /* Menu Button */
+
+  .admin-mobile-toggle {
+    display: flex;
+  }
+
+  /* Sidebar */
+
+  .admin-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: -280px;
+    width: 260px !important;
+    min-width: 260px;
+    height: 100vh;
+    min-height: 100vh;
+    padding: 30px 20px;
+    overflow-y: auto;
+    z-index: 1100;
+    transition: left 0.3s ease;
+  }
+
+  /* Open Sidebar */
+
+  .admin-sidebar.show {
+    left: 0;
+  }
+
+  /* Sidebar Heading */
+
+  .admin-sidebar h2 {
+    margin-top: 35px;
+    margin-bottom: 35px;
+  }
+
+  /* Overlay */
+
+  .admin-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+  }
+
+  /* Menu Links */
+
+  .admin-sidebar a.admin-menu,
+  .admin-sidebar button.admin-menu {
+    width: 100%;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 480px) {
+
+  .admin-sidebar {
+    width: 250px !important;
+    min-width: 250px;
+    left: -270px;
+  }
+
+  .admin-sidebar.show {
+    left: 0;
+  }
+
+  .admin-mobile-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
 }
 
 /* =========================
