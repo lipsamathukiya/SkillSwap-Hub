@@ -20,10 +20,6 @@ body {
   min-height: 100vh;
 }
 
-
-
-
-
 /* ============================= */
 /* NAVBAR */
 /* ============================= */
@@ -97,13 +93,15 @@ body {
   font-weight: 700;
 }
 
+/* ACTIVE UNDERLINE */
+
 .nav-links a.active::after {
   content: "";
   position: absolute;
   left: 0;
   bottom: -7px;
   width: 100%;
-  height: 2px;
+  height: 3px;
   background: #2563eb;
   border-radius: 2px;
 }

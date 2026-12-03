@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import "../App.css";
 
 function Navbar() {
@@ -38,6 +38,10 @@ function Navbar() {
   if (location.pathname.startsWith("/admin")) {
     return null;
   }
+
+  // ACTIVE LINK CLASS
+  const activeClass = ({ isActive }) =>
+    isActive ? "active" : "";
 
   // PROFILE IMAGE
   const profileImage = user?.profileImage;
@@ -78,27 +82,48 @@ function Navbar() {
 
         <div className={`nav-links ${menuOpen ? "active" : ""}`}>
 
-          <Link to="/" onClick={closeMenu}>
+          <NavLink
+            to="/"
+            end
+            className={activeClass}
+            onClick={closeMenu}
+          >
             Home
-          </Link>
+          </NavLink>
 
-          <Link to="/explore" onClick={closeMenu}>
+          <NavLink
+            to="/explore"
+            className={activeClass}
+            onClick={closeMenu}
+          >
             Explore Skills
-          </Link>
+          </NavLink>
 
           {user && (
             <>
-              <Link to="/add-skill" onClick={closeMenu}>
+              <NavLink
+                to="/add-skill"
+                className={activeClass}
+                onClick={closeMenu}
+              >
                 Add Skill
-              </Link>
+              </NavLink>
 
-              <Link to="/profile" onClick={closeMenu}>
+              <NavLink
+                to="/profile"
+                className={activeClass}
+                onClick={closeMenu}
+              >
                 My Profile
-              </Link>
+              </NavLink>
 
-              <Link to="/requests" onClick={closeMenu}>
+              <NavLink
+                to="/requests"
+                className={activeClass}
+                onClick={closeMenu}
+              >
                 My Requests
-              </Link>
+              </NavLink>
             </>
           )}
 
