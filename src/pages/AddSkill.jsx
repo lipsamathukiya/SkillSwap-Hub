@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function AddSkill() {
@@ -10,15 +10,113 @@ function AddSkill() {
   const [video, setVideo] = useState("");
   const [blog, setBlog] = useState("");
   const [image, setImage] = useState("");
+
+  // File states
   const [file, setFile] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [videoFile, setVideoFile] = useState(null);
+
+  // Preview states
+  const [imagePreview, setImagePreview] = useState("");
+  const [videoPreview, setVideoPreview] = useState("");
+
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
+  // Clean up preview URLs
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+
+      if (videoPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(videoPreview);
+      }
+    };
+  }, [imagePreview, videoPreview]);
+
+  // Select Image
+  function handleImageChange(e) {
+    const selectedImage = e.target.files?.[0];
+
+    if (!selectedImage) return;
+
+    if (!selectedImage.type.startsWith("image/")) {
+      alert("Please select a valid image!");
+      e.target.value = "";
+      return;
+    }
+
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setImageFile(selectedImage);
+    setImage("");
+    setImagePreview(URL.createObjectURL(selectedImage));
+  }
+
+  // Select Video
+  function handleVideoChange(e) {
+    const selectedVideo = e.target.files?.[0];
+
+    if (!selectedVideo) return;
+
+    const allowedVideos = [
+      "video/mp4",
+      "video/webm",
+      "video/ogg",
+    ];
+
+    if (!allowedVideos.includes(selectedVideo.type)) {
+      alert("Please select MP4, WEBM or OGG video!");
+      e.target.value = "";
+      return;
+    }
+
+    if (videoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(videoPreview);
+    }
+
+    setVideoFile(selectedVideo);
+    setVideo("");
+    setVideoPreview(URL.createObjectURL(selectedVideo));
+  }
+
+  // Image URL
+  function handleImageUrlChange(e) {
+    const value = e.target.value;
+
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setImage(value);
+    setImageFile(null);
+    setImagePreview(value);
+  }
+
+  // Video URL
+  function handleVideoUrlChange(e) {
+    const value = e.target.value;
+
+    if (videoPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(videoPreview);
+    }
+
+    setVideo(value);
+    setVideoFile(null);
+    setVideoPreview("");
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const user = JSON.parse(sessionStorage.getItem("user") || "null");
+    const user = JSON.parse(
+      sessionStorage.getItem("user") || "null"
+    );
 
     if (!user) {
       alert("Please login first!");
@@ -37,6 +135,7 @@ function AddSkill() {
       setLoading(true);
 
       const formData = new FormData();
+
       formData.append("title", skillName);
       formData.append("category", category);
       formData.append("level", level);
@@ -47,8 +146,19 @@ function AddSkill() {
       formData.append("user", userId);
       formData.append("userName", user.name || "");
 
+      // Learning Material
       if (file) {
         formData.append("file", file);
+      }
+
+      // Local Image Upload
+      if (imageFile) {
+        formData.append("imageFile", imageFile);
+      }
+
+      // Local Video Upload
+      if (videoFile) {
+        formData.append("videoFile", videoFile);
       }
 
       const response = await fetch(
@@ -74,7 +184,15 @@ function AddSkill() {
       setVideo("");
       setBlog("");
       setImage("");
+
       setFile(null);
+      setImageFile(null);
+      setVideoFile(null);
+
+      setImagePreview("");
+      setVideoPreview("");
+
+      e.target.reset();
 
       navigate("/profile");
     } catch (error) {
@@ -88,12 +206,19 @@ function AddSkill() {
   return (
     <div className="add-skill-page">
       <div className="add-skill-container">
+
         <div className="add-skill-heading">
           <h1>Add Your Skill</h1>
-          <p>Share your knowledge and skills with our community</p>
+          <p>
+            Share your knowledge and skills with our community
+          </p>
         </div>
 
-        <form className="add-skill-form" onSubmit={handleSubmit}>
+        <form
+          className="add-skill-form"
+          onSubmit={handleSubmit}
+        >
+
           <div className="form-group">
             <label>Skill Name</label>
             <input
@@ -148,14 +273,46 @@ function AddSkill() {
             />
           </div>
 
+          {/* VIDEO URL */}
           <div className="form-group">
             <label>Learning Video URL</label>
             <input
               type="url"
-              placeholder="Enter YouTube video link (e.g. https://www.youtube.com/watch?v=...)"
+              placeholder="Enter YouTube video link"
               value={video}
-              onChange={(e) => setVideo(e.target.value)}
+              onChange={handleVideoUrlChange}
             />
+          </div>
+
+          {/* VIDEO FILE UPLOAD */}
+          <div className="form-group">
+            <label>OR Choose Video</label>
+
+            <input
+              id="skillVideoInput"
+              type="file"
+              accept="video/mp4,video/webm,video/ogg"
+              onChange={handleVideoChange}
+            />
+
+            {videoFile && (
+              <small style={{ color: "#2563eb" }}>
+                Selected Video: {videoFile.name}
+              </small>
+            )}
+
+            {videoPreview && (
+              <video
+                src={videoPreview}
+                controls
+                style={{
+                  width: "100%",
+                  maxWidth: "400px",
+                  marginTop: "12px",
+                  borderRadius: "8px",
+                }}
+              />
+            )}
           </div>
 
           <div className="form-group">
@@ -167,27 +324,71 @@ function AddSkill() {
             />
           </div>
 
+          {/* IMAGE URL */}
           <div className="form-group">
             <label>Learning Image URL</label>
             <input
               type="url"
-              placeholder="Enter image URL"
+              placeholder="Enter online image URL"
               value={image}
-              onChange={(e) => setImage(e.target.value)}
+              onChange={handleImageUrlChange}
             />
           </div>
 
-          {/* File Upload for PDFs, documents, images, learning materials */}
+          {/* IMAGE FILE UPLOAD */}
           <div className="form-group">
-            <label>Attach Learning Material (PDF, Document, Notes, or Image)</label>
+            <label>OR Choose Image </label>
+
             <input
+              id="skillImageInput"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+            />
+
+            {imageFile && (
+              <small style={{ color: "#2563eb" }}>
+                Selected Image: {imageFile.name}
+              </small>
+            )}
+
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="Skill Preview"
+                style={{
+                  width: "180px",
+                  height: "130px",
+                  objectFit: "cover",
+                  marginTop: "12px",
+                  borderRadius: "8px",
+                }}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+            )}
+          </div>
+
+          {/* LEARNING MATERIAL */}
+          <div className="form-group">
+            <label>
+              Attach Learning Material (PDF, Document, Notes, or Image)
+            </label>
+
+            <input
+              id="skillFileInput"
               type="file"
               accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.zip,.jpg,.jpeg,.png,.webp"
-              onChange={(e) => setFile(e.target.files[0])}
+              onChange={(e) =>
+                setFile(e.target.files?.[0] || null)
+              }
             />
+
             {file && (
-              <small style={{ color: "#2563eb", marginTop: "4px", display: "block" }}>
-                Selected file: {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
+              <small style={{ color: "#2563eb" }}>
+                Selected file: {file.name} (
+                {(file.size / 1024 / 1024).toFixed(2)} MB)
               </small>
             )}
           </div>
@@ -199,6 +400,7 @@ function AddSkill() {
           >
             {loading ? "Adding Skill..." : "Add Skill"}
           </button>
+
         </form>
       </div>
     </div>
