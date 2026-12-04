@@ -4,143 +4,111 @@ import { NavLink, Link, useNavigate } from "react-router-dom";
 
 function AdminSidebar() {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Close mobile menu
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
-
-  // Logout Admin
   const handleLogout = () => {
     sessionStorage.removeItem("admin");
-
     window.dispatchEvent(new Event("adminAuthChange"));
-
-    setMenuOpen(false);
-
     navigate("/login", { replace: true });
   };
 
-  // Active menu class
   const getMenuClass = ({ isActive }) =>
     `admin-menu ${isActive ? "active" : ""}`;
 
+  const closeSidebar = () => setSidebarOpen(false);
+
   return (
     <>
-      {/* Mobile Menu Button */}
       <button
         type="button"
         className="admin-mobile-toggle"
-        onClick={() => setMenuOpen((prev) => !prev)}
-        aria-label={menuOpen ? "Close admin menu" : "Open admin menu"}
-        aria-expanded={menuOpen}
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle admin sidebar"
       >
-        <i
-          className={`fa-solid ${
-            menuOpen ? "fa-xmark" : "fa-bars"
-          }`}
-        ></i>
+        <i className={`fa-solid ${sidebarOpen ? "fa-xmark" : "fa-bars"}`}></i>
       </button>
 
-      {/* Background Overlay */}
-      {menuOpen && (
+      {sidebarOpen && (
         <div
           className="admin-sidebar-overlay"
-          onClick={closeMenu}
+          onClick={closeSidebar}
         ></div>
       )}
 
-      {/* Admin Sidebar */}
-      <aside
-        className={`admin-sidebar ${menuOpen ? "show" : ""}`}
-      >
-        {/* Sidebar Logo */}
+      <aside className={`admin-sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <h2>
-          <i className="fa-solid fa-graduation-cap"></i>
-          SkillHub
+          <i className="fa-solid fa-graduation-cap"></i> SkillHub
         </h2>
 
         <p className="admin-label">ADMIN PANEL</p>
 
-        {/* Dashboard */}
         <NavLink
           to="/admin-dashboard"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-chart-line"></i>
-          <span>Dashboard</span>
+          <i className="fa-solid fa-chart-line"></i> Dashboard
         </NavLink>
 
-        {/* Manage Users */}
         <NavLink
           to="/admin-users"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-users"></i>
-          <span>Manage Users</span>
+          <i className="fa-solid fa-users"></i> Manage Users
         </NavLink>
 
-        {/* Manage Skills */}
         <NavLink
           to="/admin-skills"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-lightbulb"></i>
-          <span>Manage Skills</span>
+          <i className="fa-solid fa-lightbulb"></i> Manage Skills
         </NavLink>
 
-        {/* Manage Requests */}
         <NavLink
           to="/admin-requests"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-envelope"></i>
-          <span>Manage Requests</span>
+          <i className="fa-solid fa-envelope"></i> Manage Requests
         </NavLink>
 
-        {/* Manage Courses */}
         <NavLink
           to="/admin-courses"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-book"></i>
-          <span>Manage Courses</span>
+          <i className="fa-solid fa-book"></i> Manage Courses
         </NavLink>
 
-        {/* Manage Files */}
         <NavLink
           to="/admin-files"
           className={getMenuClass}
-          onClick={closeMenu}
+          onClick={closeSidebar}
         >
-          <i className="fa-solid fa-folder-open"></i>
-          <span>Manage Files</span>
+          <i className="fa-solid fa-folder-open"></i> Manage Files
         </NavLink>
 
-        {/* View Website */}
         <Link
           to="/"
-          className="admin-menu admin-view-website"
-          onClick={closeMenu}
+          className="admin-menu"
+          onClick={closeSidebar}
+          style={{
+            marginTop: "15px",
+            borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+            paddingTop: "15px",
+          }}
         >
-          <i className="fa-solid fa-arrow-up-right-from-square"></i>
-          <span>View Website</span>
+          <i className="fa-solid fa-arrow-up-right-from-square"></i> View Website
         </Link>
 
-        {/* Logout */}
         <button
           type="button"
           className="admin-menu logout"
           onClick={handleLogout}
         >
-          <i className="fa-solid fa-right-from-bracket"></i>
-          <span>Logout</span>
+          <i className="fa-solid fa-right-from-bracket"></i> Logout
         </button>
       </aside>
     </>

@@ -1,55 +1,96 @@
+
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
 const uploadsRoot = path.join(__dirname, "../uploads");
+
 const profileImagesDir = path.join(uploadsRoot, "profileImages");
 const skillFilesDir = path.join(uploadsRoot, "skillFiles");
 const coursesDir = path.join(uploadsRoot, "courseFiles");
 
-// Ensure directories exist
-[uploadsRoot, profileImagesDir, skillFilesDir, coursesDir].forEach((dir) => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+// Create upload folders if they do not exist
+[
+  uploadsRoot,
+  profileImagesDir,
+  skillFilesDir,
+  coursesDir,
+].forEach((dir) => {
+  fs.mkdirSync(dir, { recursive: true });
 });
 
+// File storage configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    if (file.fieldname === "profileImage") {
-      cb(null, profileImagesDir);
-    } else if (file.fieldname === "courseFile") {
-      cb(null, coursesDir);
-    } else {
-      cb(null, skillFilesDir);
+    const destinations = {
+      profileImage: profileImagesDir,
+      courseFile: coursesDir,
+      file: skillFilesDir,
+    };
+
+    const destination = destinations[file.fieldname];
+
+    if (!destination) {
+      return cb(
+        new multer.MulterError(
+          "LIMIT_UNEXPECTED_FILE",
+          file.fieldname
+        )
+      );
     }
+
+    cb(null, destination);
   },
+
   filename: (req, file, cb) => {
-    const sanitizedOriginalName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, "_");
-    const uniqueName = `${Date.now()}-${sanitizedOriginalName}`;
+    const safeName = file.originalname.replace(
+      /[^a-zA-Z0-9.-]/g,
+      "_"
+    );
+
+    const uniqueName = `${Date.now()}-${safeName}`;
+
     cb(null, uniqueName);
   },
 });
 
-const fileFilter = (req, file, cb) => {
-  const allowedExtensions = [
-    ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg",
-    ".pdf", ".doc", ".docx", ".txt", ".ppt", ".pptx", ".xls", ".xlsx", ".zip"
-  ];
+// Allowed file extensions
+const allowedExtensions = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".txt",
+  ".ppt",
+  ".pptx",
+  ".xls",
+  ".xlsx",
+  ".zip",
+];
 
+// File validation
+const fileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
-  if (allowedExtensions.includes(ext)) {
-    cb(null, true);
-  } else {
-    cb(new Error(`File type ${ext} is not allowed. Please upload an image, PDF, or document.`));
+
+  if (!allowedExtensions.includes(ext)) {
+    return cb(
+      new Error(`File type ${ext || "unknown"} is not allowed.`)
+    );
   }
+
+  cb(null, true);
 };
 
+// Multer configuration
 const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 25 * 1024 * 1024, // 25 MB
+    fileSize: 25 * 1024 * 1024,
+    files: 1,
   },
 });
 

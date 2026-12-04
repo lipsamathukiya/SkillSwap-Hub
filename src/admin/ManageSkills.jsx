@@ -15,11 +15,7 @@ function ManageSkills() {
   const fetchSkills = async () => {
     try {
       setLoading(true);
-
-      const response = await fetch(
-        "https://skillswap-hub-8sp1.onrender.com/api/skills"
-      );
-
+      const response = await fetch("https://skillswap-hub-8sp1.onrender.com/api/skills");
       const data = await response.json();
 
       if (!response.ok) {
@@ -44,7 +40,9 @@ function ManageSkills() {
     try {
       const response = await fetch(
         `https://skillswap-hub-8sp1.onrender.com/api/skills/${id}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE",
+        }
       );
 
       const data = await response.json();
@@ -53,8 +51,8 @@ function ManageSkills() {
         throw new Error(data.message || "Unable to delete skill");
       }
 
-      setSkills((prev) =>
-        prev.filter((skill) => skill._id !== id)
+      setSkills((prevSkills) =>
+        prevSkills.filter((skill) => skill._id !== id)
       );
 
       setSelectedSkill(null);
@@ -89,43 +87,34 @@ function ManageSkills() {
     "Not available";
 
   return (
-    <main className="admin-main manage-skills-page">
-
+    <main className="admin-main">
       <AdminHeader
         title="Manage Skills"
         subtitle="View, inspect, and manage all community skills stored in MongoDB"
         action={
-          <div className="skills-count">
+          <div className="skills-count" style={{ background: "#ffffff", padding: "10px 16px", borderRadius: "10px", fontWeight: "bold", color: "#1e3a8a", border: "1px solid #e2e8f0" }}>
             Total Skills: {skills.length}
           </div>
         }
       />
 
-      <div className="manage-skills-content">
-
-        {/* SEARCH */}
-        <div className="skills-search-box">
+      <div className="manage-skills-page" style={{ display: "block", minHeight: "auto", background: "transparent", width: "100%" }}>
+        <div className="skills-search-box" style={{ marginBottom: "25px" }}>
           <i className="fa-solid fa-magnifying-glass"></i>
 
           <input
             type="text"
-            placeholder="Search by title, category, level, or provider..."
+            placeholder="Search skills by title, category, level, or provider..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        {/* SKILLS TABLE */}
         <div className="skills-table-container">
-
           {loading ? (
-            <p className="skills-message">
-              Loading skills from MongoDB...
-            </p>
+            <p className="skills-message">Loading skills from MongoDB...</p>
           ) : filteredSkills.length === 0 ? (
-            <p className="skills-message">
-              No skills found.
-            </p>
+            <p className="skills-message">No skills found.</p>
           ) : (
             <table className="skills-table">
               <thead>
@@ -142,42 +131,28 @@ function ManageSkills() {
               <tbody>
                 {filteredSkills.map((skill) => (
                   <tr key={skill._id}>
-                    <td data-label="Skill Name">
-                      <strong>{getSkillName(skill)}</strong>
-                    </td>
-
-                    <td data-label="Category">
-                      {skill.category || "Not available"}
-                    </td>
-
-                    <td data-label="Level">
-                      {skill.level || "Not available"}
-                    </td>
-
-                    <td data-label="Added By">
-                      {getProviderName(skill)}
-                    </td>
-
-                    <td data-label="Material">
+                    <td><strong>{getSkillName(skill)}</strong></td>
+                    <td>{skill.category || "Not available"}</td>
+                    <td>{skill.level || "Not available"}</td>
+                    <td>{getProviderName(skill)}</td>
+                    <td>
                       {skill.file ? (
                         <a
                           href={`https://skillswap-hub-8sp1.onrender.com${skill.file}`}
                           target="_blank"
                           rel="noreferrer"
                           download
-                          className="skill-file-link"
+                          style={{ color: "#2563eb", fontWeight: "bold", textDecoration: "none" }}
                         >
-                          <i className="fa-solid fa-paperclip"></i>
-                          File
+                          <i className="fa-solid fa-paperclip"></i> File
                         </a>
                       ) : (
-                        <span className="no-material">-</span>
+                        <span style={{ color: "#94a3b8" }}>-</span>
                       )}
                     </td>
 
-                    <td data-label="Actions">
+                    <td>
                       <div className="manage-skill-actions">
-
                         <button
                           className="skill-view-btn"
                           onClick={() => setSelectedSkill(skill)}
@@ -193,7 +168,6 @@ function ManageSkills() {
                         >
                           <i className="fa-solid fa-trash"></i>
                         </button>
-
                       </div>
                     </td>
                   </tr>
@@ -201,7 +175,6 @@ function ManageSkills() {
               </tbody>
             </table>
           )}
-
         </div>
       </div>
 
@@ -227,7 +200,6 @@ function ManageSkills() {
             </div>
 
             <div className="skill-modal-body">
-
               <div className="skill-detail-row">
                 <strong>Skill Name:</strong>
                 <span>{getSkillName(selectedSkill)}</span>
@@ -258,32 +230,8 @@ function ManageSkills() {
               {selectedSkill.video && (
                 <div className="skill-detail-row">
                   <strong>Video Link:</strong>
-                  <a
-                    href={selectedSkill.video}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href={selectedSkill.video} target="_blank" rel="noreferrer" style={{ color: "#2563eb" }}>
                     View Video Link
-                  </a>
-                </div>
-              )}
-
-              {selectedSkill.blog && (
-                <div className="skill-detail-row">
-                  <strong>Blog:</strong>
-                  <span>{selectedSkill.blog}</span>
-                </div>
-              )}
-
-              {selectedSkill.image && (
-                <div className="skill-detail-row">
-                  <strong>Image:</strong>
-                  <a
-                    href={`https://skillswap-hub-8sp1.onrender.com${selectedSkill.image}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View Image
                   </a>
                 </div>
               )}
@@ -296,9 +244,9 @@ function ManageSkills() {
                     target="_blank"
                     rel="noreferrer"
                     download
+                    style={{ color: "#2563eb", fontWeight: "bold" }}
                   >
-                    <i className="fa-solid fa-download"></i>
-                    {selectedSkill.fileName || "Download Attached Material"}
+                    <i className="fa-solid fa-download"></i> {selectedSkill.fileName || "Download Attached Material"}
                   </a>
                 </div>
               )}
@@ -311,7 +259,6 @@ function ManageSkills() {
                     : "Not available"}
                 </span>
               </div>
-
             </div>
 
             <button
@@ -323,7 +270,6 @@ function ManageSkills() {
           </div>
         </div>
       )}
-
     </main>
   );
 }

@@ -4,22 +4,14 @@ import { Link } from "react-router-dom";
 
 function AdminHeader({ title, subtitle, action }) {
   const [admin, setAdmin] = useState(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem("admin") || "null");
-    } catch {
-      return null;
-    }
+    return JSON.parse(sessionStorage.getItem("admin") || "null");
   });
 
   useEffect(() => {
     const handleAuthChange = () => {
-      try {
-        setAdmin(
-          JSON.parse(sessionStorage.getItem("admin") || "null")
-        );
-      } catch {
-        setAdmin(null);
-      }
+      setAdmin(
+        JSON.parse(sessionStorage.getItem("admin") || "null")
+      );
     };
 
     window.addEventListener("adminAuthChange", handleAuthChange);
@@ -33,44 +25,31 @@ function AdminHeader({ title, subtitle, action }) {
 
   return (
     <header className="admin-header">
-
-      {/* HEADER TITLE */}
       <div className="admin-header-title">
         <h1>{title}</h1>
-        <p>{subtitle}</p>
+        {subtitle && <p>{subtitle}</p>}
       </div>
 
-      {/* HEADER RIGHT SIDE */}
-      <div className="admin-header-right">
+      <div className="admin-header-actions">
+        {action}
 
-        {action && (
-          <div className="admin-header-action">
-            {action}
-          </div>
-        )}
-
-        {/* ADMIN PROFILE */}
         <div className="admin-header-profile">
-          <div className="admin-profile-icon">
-            <i className="fa-solid fa-user-shield"></i>
-          </div>
+          <i className="fa-solid fa-user-shield"></i>
 
-          <div className="admin-profile-info">
+          <div>
             <h4>{adminName}</h4>
             <p>Administrator</p>
           </div>
         </div>
 
-        {/* HOME BUTTON */}
         <Link
           to="/"
-          className="admin-home-btn"
+          className="admin-home-button"
           title="Go to main site"
         >
           <i className="fa-solid fa-house"></i>
           <span>Home</span>
         </Link>
-
       </div>
     </header>
   );

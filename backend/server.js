@@ -1,10 +1,7 @@
-
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
-const fs = require("fs");
-
 require("dotenv").config();
 
 const userRoutes = require("./routes/userRoutes");
@@ -16,101 +13,58 @@ const fileRoutes = require("./routes/fileRoutes");
 
 const app = express();
 
-// =====================================
-// MIDDLEWARE
-// =====================================
-
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// =====================================
-// CREATE UPLOAD FOLDERS
-// =====================================
+// Serve Uploaded Files statically
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-const uploadsPath = path.join(__dirname, "uploads");
-
-const uploadFolders = [
-  "courseFiles",
-  "courseImages",
-  "skillFiles",
-  "skillImages",
-  "skillVideos",
-];
-
-uploadFolders.forEach((folder) => {
-  fs.mkdirSync(path.join(uploadsPath, folder), {
-    recursive: true,
-  });
-});
-
-// =====================================
-// SERVE UPLOADED FILES
-// =====================================
-
-app.use(
-  "/uploads",
-  express.static(uploadsPath)
-);
-
-// =====================================
-// API ROUTES
-// =====================================
-
+// Client & User Routes (Sign-up, Login, Profile)
 app.use("/api/users", userRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/skills", skillRoutes);
-app.use("/api/requests", requestRoutes);
-app.use("/api/courses", courseRoutes);
-app.use("/api/files", fileRoutes);
 
-// =====================================
-// HOME ROUTE
-// =====================================
+// Admin Routes
+app.use("/api/admin", adminRoutes);
+
+// Skills Routes (CRUD + Materials)
+app.use("/api/skills", skillRoutes);
+
+// Requests Routes (Exchange requests, Status)
+app.use("/api/requests", requestRoutes);
+
+// Courses Routes
+app.use("/api/courses", courseRoutes);
+
+// Files Management Routes
+app.use("/api/files", fileRoutes);
 
 app.get("/", (req, res) => {
   res.send("SkillSwap Hub Backend is Running!");
 });
 
-// =====================================
-// GLOBAL ERROR HANDLER
-// =====================================
-
+// Global error handler
 app.use((err, req, res, next) => {
   console.error("Server Error:", err);
-
   res.status(err.status || 500).json({
     message: err.message || "An unexpected server error occurred",
   });
 });
 
-// =====================================
-// DATABASE CONNECTION AND SERVER START
-// =====================================
-
-async function startServer() {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(async () => {
     console.log("MongoDB Atlas Connected Successfully");
 
+    // Ensure default admin exists with role: 'admin'
     const User = require("./models/User");
+    const Admin = require("./models/Admin");
     const bcrypt = require("bcryptjs");
 
-    // CREATE DEFAULT ADMIN
     try {
       const adminEmail = "admin@gmail.com";
-
-      const existingAdmin = await User.findOne({
-        email: adminEmail,
-      });
-
-      if (!existingAdmin) {
-        const hashedPassword = await bcrypt.hash(
-          "Admin@123",
-          10
-        );
-
+      const existingUserAdmin = await User.findOne({ email: adminEmail });
+      if (!existingUserAdmin) {
+        const hashedPassword = await bcrypt.hash("Admin@123", 10);
         await User.create({
           name: "Admin",
           email: adminEmail,
@@ -118,44 +72,26 @@ async function startServer() {
           role: "admin",
           bio: "SkillSwap Hub Administrator",
         });
-
-        console.log("Default Admin Created Successfully");
-      } else if (existingAdmin.role !== "admin") {
-        existingAdmin.role = "admin";
-        await existingAdmin.save();
-
-        console.log("Admin Role Updated Successfully");
+        console.log("Created default Admin user in MongoDB Users collection.");
+      } else if (existingUserAdmin.role !== "admin") {
+        existingUserAdmin.role = "admin";
+        await existingUserAdmin.save();
       }
 
-      // SET DEFAULT CLIENT ROLE
+      // Also ensure existing users have role: 'client' if not set
       await User.updateMany(
-        {
-          email: { $ne: adminEmail },
-          role: { $exists: false },
-        },
-        {
-          $set: { role: "client" },
-        }
+        { email: { $ne: adminEmail }, role: { $exists: false } },
+        { $set: { role: "client" } }
       );
-
-    } catch (error) {
-      console.log("Admin Setup Error:", error.message);
+    } catch (e) {
+      console.log("Admin setup error:", e.message);
     }
 
     const PORT = process.env.PORT || 5000;
-
     app.listen(PORT, () => {
       console.log(`Backend Server Running on Port ${PORT}`);
     });
-
-  } catch (error) {
-    console.error(
-      "MongoDB Connection Error:",
-      error.message
-    );
-
-    process.exit(1);
-  }
-}
-
-startServer();
+  })
+  .catch((error) => {
+    console.log("MongoDB Connection Error:", error.message);
+  });

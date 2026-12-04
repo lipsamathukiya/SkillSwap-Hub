@@ -2,6 +2,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
+const API = "https://skillswap-hub-8sp1.onrender.com";
+
 function SkillDetails() {
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -15,6 +17,10 @@ function SkillDetails() {
   const [learningContent, setLearningContent] = useState(null);
   const [contentLoading, setContentLoading] = useState(false);
 
+  // =====================================
+  // GET CURRENT USER
+  // =====================================
+
   const getCurrentUser = () => {
     try {
       return JSON.parse(sessionStorage.getItem("user") || "null");
@@ -23,47 +29,70 @@ function SkillDetails() {
     }
   };
 
+  // =====================================
+  // IMAGE URL
+  // =====================================
+
   const getImageUrl = (file) => {
     if (!file) return "";
 
-    if (file.startsWith("http") || file.startsWith("data:")) {
-      return file;
+    const cleanUrl = String(file).trim();
+
+    if (
+      cleanUrl.startsWith("https://") ||
+      cleanUrl.startsWith("http://") ||
+      cleanUrl.startsWith("data:")
+    ) {
+      return cleanUrl;
     }
 
-    return `https://skillswap-hub-8sp1.onrender.com${
-      file.startsWith("/") ? file : `/${file}`
-    }`;
+    return `${API}${cleanUrl.startsWith("/") ? cleanUrl : `/${cleanUrl}`}`;
   };
+
+  // =====================================
+  // YOUTUBE VIDEO URL
+  // =====================================
 
   const getVideoEmbedUrl = (url) => {
     if (!url) return "";
 
-    const cleanUrl = url.trim();
-
-    if (cleanUrl.includes("youtube.com/embed/")) {
-      return cleanUrl;
-    }
-
     try {
-      const parsedUrl = new URL(cleanUrl);
+      const parsedUrl = new URL(String(url).trim());
 
-      if (parsedUrl.hostname.includes("youtu.be")) {
-        return `https://www.youtube.com/embed/${parsedUrl.pathname.slice(1)}`;
-      }
+      let videoId = "";
 
-      if (parsedUrl.hostname.includes("youtube.com")) {
-        const videoId = parsedUrl.searchParams.get("v");
+      if (
+        parsedUrl.hostname === "youtu.be" ||
+        parsedUrl.hostname === "www.youtu.be"
+      ) {
+        videoId = parsedUrl.pathname.split("/")[1] || "";
+      } else if (
+        parsedUrl.hostname === "youtube.com" ||
+        parsedUrl.hostname === "www.youtube.com" ||
+        parsedUrl.hostname === "m.youtube.com"
+      ) {
+        videoId = parsedUrl.searchParams.get("v") || "";
 
-        if (videoId) {
-          return `https://www.youtube.com/embed/${videoId}`;
+        if (!videoId && parsedUrl.pathname.startsWith("/embed/")) {
+          videoId = parsedUrl.pathname.split("/")[2] || "";
+        }
+
+        if (!videoId && parsedUrl.pathname.startsWith("/shorts/")) {
+          videoId = parsedUrl.pathname.split("/")[2] || "";
         }
       }
+
+      if (!videoId) return "";
+
+      return `https://www.youtube.com/embed/${videoId}`;
     } catch {
       return "";
     }
-
-    return "";
   };
+
+  // =====================================
+  // PROVIDER DETAILS
+  // =====================================
 
   const providerData =
     typeof skill?.user === "object" && skill.user !== null
@@ -75,15 +104,20 @@ function SkillDetails() {
     if (skill?.user) return skill.user;
     if (providerData?._id) return providerData._id;
     if (providerData?.id) return providerData.id;
+
     return null;
   };
+
+  // =====================================
+  // FETCH LEARNING CONTENT
+  // =====================================
 
   const fetchLearningContent = async (userId) => {
     try {
       setContentLoading(true);
 
       const response = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/skills/learning-content/${skill._id}/${userId}`
+        `${API}/api/skills/learning-content/${skill._id}/${userId}`
       );
 
       const data = await response.json();
@@ -101,7 +135,10 @@ function SkillDetails() {
     }
   };
 
+  // =====================================
   // CHECK EXISTING REQUEST
+  // =====================================
+
   const checkRequest = async () => {
     if (!skill?._id) {
       setCheckingRequest(false);
@@ -130,9 +167,7 @@ function SkillDetails() {
         ? `learner=${currentUserId}&course=${skill._id}`
         : `learner=${currentUserId}&skill=${skill._id}`;
 
-      const response = await fetch(
-        `https://skillswap-hub-8sp1.onrender.com/api/requests?${query}`
-      );
+      const response = await fetch(`${API}/api/requests?${query}`);
 
       const data = await response.json();
 
@@ -169,7 +204,10 @@ function SkillDetails() {
     checkRequest();
   }, [skill?._id, isAdminCourse]);
 
+  // =====================================
   // SEND REQUEST
+  // =====================================
+
   const handleRequest = async () => {
     try {
       const user = getCurrentUser();
@@ -211,16 +249,13 @@ function SkillDetails() {
 
       setLoading(true);
 
-      const response = await fetch(
-        "https://skillswap-hub-8sp1.onrender.com/api/requests",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(requestBody),
-        }
-      );
+      const response = await fetch(`${API}/api/requests`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
 
       const data = await response.json();
 
@@ -244,16 +279,25 @@ function SkillDetails() {
     }
   };
 
+  // =====================================
+  // SKILL NOT FOUND
+  // =====================================
+
   if (!skill) {
     return (
       <div className="skill-details-page">
         <h2>Skill not found</h2>
+
         <button onClick={() => navigate("/explore")}>
           Back to Explore
         </button>
       </div>
     );
   }
+
+  // =====================================
+  // SKILL INFORMATION
+  // =====================================
 
   const skillName = skill.name || skill.title || skill.skillName;
 
@@ -264,7 +308,9 @@ function SkillDetails() {
       skill.owner ||
       "Skill Provider";
 
-  const providerEmail = isAdminCourse ? "" : providerData?.email || "";
+  const providerEmail = isAdminCourse
+    ? ""
+    : providerData?.email || "";
 
   const providerImage = isAdminCourse
     ? ""
@@ -276,20 +322,27 @@ function SkillDetails() {
           ""
       );
 
-  // Official course content is stored directly in the Course document.
-  // Normal skill content is loaded after the request is accepted.
+  // =====================================
+  // LEARNING CONTENT
+  // =====================================
+
   const content = isAdminCourse ? skill : learningContent;
 
   const videoUrl = getVideoEmbedUrl(content?.video);
+
+  const imageUrl = getImageUrl(content?.image);
+
   const isAccepted = requestStatus === "Accepted";
 
-  const showLearningContent =
-    isAdminCourse
-      ? isAccepted
-      : isAccepted && learningContent;
+  const showLearningContent = isAccepted && (isAdminCourse || learningContent);
+
+  // =====================================
+  // RETURN UI
+  // =====================================
 
   return (
     <div className="skill-details-page">
+
       <button
         className="details-back"
         onClick={() => navigate("/explore")}
@@ -298,9 +351,13 @@ function SkillDetails() {
       </button>
 
       <div className="details-layout">
+
         {/* MAIN CONTENT */}
+
         <div className="details-main">
+
           <div className="details-intro">
+
             <span className="details-category">
               {skill.category}
             </span>
@@ -312,93 +369,156 @@ function SkillDetails() {
             <span className="details-level">
               {skill.level} Level
             </span>
+
           </div>
 
           {/* LEARNING CONTENT */}
+
           {checkingRequest ? (
+
             <div className="locked-learning-content">
               <p>Checking request status...</p>
             </div>
-          ) : showLearningContent ? (
-            contentLoading ? (
+
+          ) : contentLoading ? (
+
+            <div className="locked-learning-content">
               <p>Loading learning content...</p>
-            ) : (
-              <div className="unlocked-learning-content">
-                {/* VIDEO */}
-                <div className="details-video-section">
-                  <h2>Start Learning</h2>
+            </div>
 
-                  {videoUrl ? (
-                    <iframe
-                      src={videoUrl}
-                      title={`${skillName} Learning Video`}
-                      allowFullScreen
-                    />
-                  ) : (
-                    <p>No learning video added.</p>
-                  )}
-                </div>
+          ) : showLearningContent ? (
 
-                {/* BLOG */}
-                <div className="details-blog">
-                  <h2>Learning Notes</h2>
+            <div className="unlocked-learning-content">
+
+              {/* VIDEO */}
+
+              <div className="details-video-section">
+
+                <h2>Start Learning</h2>
+
+                {videoUrl ? (
+                  <iframe
+                    src={videoUrl}
+                    title={`${skillName} Learning Video`}
+                    width="100%"
+                    height="400"
+                    style={{
+                      border: "none",
+                      borderRadius: "12px",
+                    }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                ) : (
+                  <p>No valid learning video URL added.</p>
+                )}
+
+              </div>
+
+              {/* BLOG */}
+
+              <div className="details-blog">
+
+                <h2>Learning Notes</h2>
+
+                <p>
+                  {content?.blog || "No learning notes added."}
+                </p>
+
+              </div>
+
+              {/* IMAGE */}
+
+              <div className="details-image-section">
+
+                <h2>Learning Image</h2>
+
+                {imageUrl ? (
+                  <img
+                    src={imageUrl}
+                    alt={`${skillName} learning`}
+                    style={{
+                      width: "100%",
+                      maxWidth: "650px",
+                      height: "auto",
+                      objectFit: "contain",
+                      borderRadius: "12px",
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+
+                      const errorMessage =
+                        e.currentTarget.parentElement.querySelector(
+                          ".image-error-message"
+                        );
+
+                      if (errorMessage) {
+                        errorMessage.style.display = "block";
+                      }
+                    }}
+                  />
+                ) : (
+                  <p>No learning image added.</p>
+                )}
+
+                <p
+                  className="image-error-message"
+                  style={{
+                    display: "none",
+                    color: "#dc2626",
+                  }}
+                >
+                  Unable to load learning image. Please check the image URL.
+                </p>
+
+              </div>
+
+              {/* FILE */}
+
+              {content?.file && (
+
+                <div
+                  className="details-blog"
+                  style={{ marginTop: "25px" }}
+                >
+
+                  <h2>Attached Learning Material</h2>
 
                   <p>
-                    {content?.blog ||
-                      "No learning notes added."}
+                    <strong>File:</strong>{" "}
+                    {content.fileName || "Download Attached Material"}
                   </p>
-                </div>
 
-                {/* IMAGE */}
-                <div className="details-image-section">
-                  <h2>Learning Image</h2>
+                  <div style={{ marginTop: "15px" }}>
 
-                  {content?.image ? (
-                    <img
-                      src={getImageUrl(content.image)}
-                      alt={`${skillName} learning`}
-                    />
-                  ) : (
-                    <p>No learning image added.</p>
-                  )}
-                </div>
+                    <a
+                      href={getImageUrl(content.file)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="learn-request-btn"
+                      style={{
+                        display: "inline-block",
+                        textDecoration: "none",
+                      }}
+                      download
+                    >
+                      <i className="fa-solid fa-file-arrow-down"></i>
+                      View / Download File
+                    </a>
 
-                {/* FILE */}
-                {content?.file && (
-                  <div
-                    className="details-blog"
-                    style={{ marginTop: "25px" }}
-                  >
-                    <h2>Attached Learning Material</h2>
-
-                    <p>
-                      <strong>File:</strong>{" "}
-                      {content.fileName ||
-                        "Download Attached Material"}
-                    </p>
-
-                    <div style={{ marginTop: "15px" }}>
-                      <a
-                        href={getImageUrl(content.file)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="learn-request-btn"
-                        style={{
-                          display: "inline-block",
-                          textDecoration: "none",
-                        }}
-                        download
-                      >
-                        <i className="fa-solid fa-file-arrow-down"></i>
-                        View / Download File
-                      </a>
-                    </div>
                   </div>
-                )}
-              </div>
-            )
+
+                </div>
+
+              )}
+
+            </div>
+
           ) : (
+
             <div className="locked-learning-content">
+
               <h2>Learning Content Locked</h2>
 
               <p>
@@ -406,22 +526,28 @@ function SkillDetails() {
                 notes, images and attached materials after
                 your request is accepted.
               </p>
+
             </div>
+
           )}
+
         </div>
 
         {/* SIDEBAR */}
+
         <div className="details-sidebar">
+
           <div className="provider-card">
+
             <h2>
-              {isAdminCourse
-                ? "Course Provider"
-                : "Skill Provider"}
+              {isAdminCourse ? "Course Provider" : "Skill Provider"}
             </h2>
 
-            {/* PROFILE IMAGE */}
+            {/* PROVIDER IMAGE */}
+
             <div className="provider-photo">
-              {providerImage ? (
+
+              {providerImage && (
                 <img
                   src={providerImage}
                   alt={providerName}
@@ -429,12 +555,11 @@ function SkillDetails() {
                     e.currentTarget.style.display = "none";
 
                     if (e.currentTarget.nextElementSibling) {
-                      e.currentTarget.nextElementSibling.style.display =
-                        "flex";
+                      e.currentTarget.nextElementSibling.style.display = "flex";
                     }
                   }}
                 />
-              ) : null}
+              )}
 
               <div
                 className="provider-photo-fallback"
@@ -444,6 +569,7 @@ function SkillDetails() {
               >
                 {providerName.charAt(0).toUpperCase()}
               </div>
+
             </div>
 
             <h3>{providerName}</h3>
@@ -463,13 +589,13 @@ function SkillDetails() {
             )}
 
             <span className="provider-badge">
-              {isAdminCourse
-                ? "Official Course"
-                : "Skill Sharer"}
+              {isAdminCourse ? "Official Course" : "Skill Sharer"}
             </span>
 
             {/* INFORMATION */}
+
             <div className="provider-info">
+
               <p>
                 <strong>Skill:</strong> {skillName}
               </p>
@@ -481,18 +607,27 @@ function SkillDetails() {
               <p>
                 <strong>Level:</strong> {skill.level}
               </p>
+
             </div>
 
             {/* REQUEST STATUS */}
+
             {checkingRequest ? (
+
               <p>Checking status...</p>
+
             ) : requestStatus === "Owner" ? (
+
               <p>You are the provider of this skill.</p>
+
             ) : requestStatus === "Accepted" ? (
+
               <div className="request-status-accepted">
                 <p>✓ Access Granted (Accepted)</p>
               </div>
+
             ) : requestStatus === "Pending" ? (
+
               <div className="request-status-pending">
                 <p>
                   {isAdminCourse
@@ -500,8 +635,11 @@ function SkillDetails() {
                     : "Exchange Request Pending"}
                 </p>
               </div>
+
             ) : requestStatus === "Rejected" ? (
+
               <div className="request-status-rejected">
+
                 <p>Request Rejected</p>
 
                 <button
@@ -509,14 +647,13 @@ function SkillDetails() {
                   onClick={handleRequest}
                   disabled={loading}
                 >
-                  {loading
-                    ? "Submitting..."
-                    : isAdminCourse
-                      ? "Request Again"
-                      : "Request Again"}
+                  {loading ? "Submitting..." : "Request Again"}
                 </button>
+
               </div>
+
             ) : (
+
               <button
                 className="learn-request-btn"
                 onClick={handleRequest}
@@ -528,10 +665,15 @@ function SkillDetails() {
                     ? "Request to Learn"
                     : "Connect & Exchange Skill"}
               </button>
+
             )}
+
           </div>
+
         </div>
+
       </div>
+
     </div>
   );
 }

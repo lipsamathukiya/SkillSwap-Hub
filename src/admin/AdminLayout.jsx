@@ -7,9 +7,9 @@ function AdminLayout() {
     <div className="admin-dashboard">
       <AdminSidebar />
 
-      <div className="admin-layout-content">
+      <main className="admin-main-content">
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 }
