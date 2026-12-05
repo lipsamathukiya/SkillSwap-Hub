@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Local backend API
-const API = "http://localhost:5000";
+// Live Backend API
+const API = "https://skillswap-hub-8sp1.onrender.com";
 
 function AddSkill() {
   const [skillName, setSkillName] = useState("");
@@ -64,6 +64,7 @@ function AddSkill() {
 
       setLoading(true);
 
+      // Skill Data with User ID
       const skillData = {
         title: skillName.trim(),
         category,
@@ -78,7 +79,7 @@ function AddSkill() {
 
       let response;
 
-      // File selected હોય ત્યારે FormData
+      // File Upload
       if (file) {
         const formData = new FormData();
 
@@ -93,7 +94,7 @@ function AddSkill() {
           body: formData,
         });
       } else {
-        // File ન હોય ત્યારે JSON
+        // Without File
         response = await fetch(`${API}/api/skills`, {
           method: "POST",
           headers: {
@@ -110,7 +111,9 @@ function AddSkill() {
       try {
         data = responseText ? JSON.parse(responseText) : {};
       } catch {
-        data = { message: responseText };
+        data = {
+          message: responseText,
+        };
       }
 
       if (!response.ok) {
@@ -119,8 +122,16 @@ function AddSkill() {
         );
       }
 
-      alert(data.message || "Skill added successfully!");
+      if (!data.skill) {
+        throw new Error("Skill was not returned by the server.");
+      }
 
+      // Notify application about new skill
+      window.dispatchEvent(new Event("skillUpdated"));
+
+      alert("Skill added successfully!");
+
+      // Reset Form
       setSkillName("");
       setCategory("");
       setLevel("");
@@ -131,7 +142,9 @@ function AddSkill() {
       setFile(null);
       setFileInputKey((prev) => prev + 1);
 
+      // Navigate to Profile
       navigate("/profile");
+
     } catch (error) {
       console.error("Add Skill Error:", error);
       alert(error.message || "Unable to add skill!");
@@ -157,6 +170,7 @@ function AddSkill() {
         >
           <div className="form-group">
             <label>Skill Name</label>
+
             <input
               type="text"
               placeholder="Enter skill name"
@@ -168,6 +182,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Category</label>
+
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -187,6 +202,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Skill Level</label>
+
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
@@ -201,6 +217,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Description</label>
+
             <textarea
               placeholder="Describe your skill..."
               value={description}
@@ -211,6 +228,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Learning Video URL</label>
+
             <input
               type="url"
               placeholder="Enter YouTube video link"
@@ -221,6 +239,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Learning Blog / Notes</label>
+
             <textarea
               placeholder="Enter learning notes or blog..."
               value={blog}
@@ -230,6 +249,7 @@ function AddSkill() {
 
           <div className="form-group">
             <label>Learning Image URL</label>
+
             <input
               type="url"
               placeholder="Enter image URL"

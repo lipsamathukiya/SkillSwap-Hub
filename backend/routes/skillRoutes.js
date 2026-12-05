@@ -29,6 +29,7 @@ router.post("/", (req, res, next) => {
 
       if (!title || !title.trim()) {
         return res.status(400).json({
+          success: false,
           message: "Skill title is required",
         });
       }
@@ -65,17 +66,17 @@ router.post("/", (req, res, next) => {
 
       await newSkill.save();
 
-      return res.status(201).json({
+      res.status(201).json({
         success: true,
         message: "Skill added successfully",
         skill: newSkill,
       });
+
     } catch (error) {
       next(error);
     }
   };
 
-  // File upload હોય ત્યારે Multer ચલાવવું
   if (req.is("multipart/form-data")) {
     upload.single("file")(req, res, (error) => {
       if (error) {
@@ -85,7 +86,6 @@ router.post("/", (req, res, next) => {
       saveSkill();
     });
   } else {
-    // File વગર JSON request
     saveSkill();
   }
 });
@@ -100,6 +100,7 @@ router.get("/", async (req, res, next) => {
       .sort({ createdAt: -1 });
 
     res.status(200).json(skills);
+
   } catch (error) {
     next(error);
   }
@@ -110,11 +111,26 @@ router.get("/", async (req, res, next) => {
 // =========================
 router.get("/user/:userId", async (req, res, next) => {
   try {
-    const skills = await Skill.find({
-      user: req.params.userId,
-    }).sort({ createdAt: -1 });
+    const { userId } = req.params;
 
-    res.status(200).json(skills);
+    if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid User ID",
+      });
+    }
+
+    const skills = await Skill.find({
+      user: userId,
+    })
+      .populate("user", "name email profileImage")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      skills,
+    });
+
   } catch (error) {
     next(error);
   }
@@ -178,6 +194,7 @@ router.get(
         },
         provider: skill.user,
       });
+
     } catch (error) {
       next(error);
     }
@@ -201,6 +218,7 @@ router.get("/:id", async (req, res, next) => {
     }
 
     res.status(200).json(skill);
+
   } catch (error) {
     next(error);
   }
@@ -234,18 +252,18 @@ router.put("/:id", (req, res, next) => {
         image,
       };
 
+      Object.keys(updateData).forEach((key) => {
+        if (updateData[key] === undefined) {
+          delete updateData[key];
+        }
+      });
+
       if (req.file) {
         updateData.file = `/uploads/skillFiles/${req.file.filename}`;
         updateData.fileName = req.file.originalname;
         updateData.fileSize = req.file.size;
         updateData.fileType = req.file.mimetype;
       }
-
-      Object.keys(updateData).forEach((key) => {
-        if (updateData[key] === undefined) {
-          delete updateData[key];
-        }
-      });
 
       const updatedSkill = await Skill.findByIdAndUpdate(
         req.params.id,
@@ -254,7 +272,7 @@ router.put("/:id", (req, res, next) => {
           new: true,
           runValidators: true,
         }
-      );
+      ).populate("user", "name email profileImage");
 
       if (!updatedSkill) {
         return res.status(404).json({
@@ -267,6 +285,7 @@ router.put("/:id", (req, res, next) => {
         message: "Skill updated successfully",
         skill: updatedSkill,
       });
+
     } catch (error) {
       next(error);
     }
@@ -278,7 +297,9 @@ router.put("/:id", (req, res, next) => {
 // =========================
 router.delete("/:id", async (req, res, next) => {
   try {
-    const deletedSkill = await Skill.findByIdAndDelete(req.params.id);
+    const deletedSkill = await Skill.findByIdAndDelete(
+      req.params.id
+    );
 
     if (!deletedSkill) {
       return res.status(404).json({
@@ -294,6 +315,7 @@ router.delete("/:id", async (req, res, next) => {
       success: true,
       message: "Skill deleted successfully",
     });
+
   } catch (error) {
     next(error);
   }
